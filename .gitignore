@@ -1,0 +1,23 @@
+# Never commit EA/Maxis game files, backups, or downloaded third-party binaries
+*.exe
+*.EXE
+*.dll
+*.DLL
+*.bak
+*.XA
+*.xa
+*.WAV
+*.wav
+*.FSC
+*.fsc
+*.INI
+*.ini
+*.zip
+*.tar.gz
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
