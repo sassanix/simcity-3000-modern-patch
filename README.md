@@ -2,7 +2,7 @@
 
 A clean, open-source patcher and setup suite for **SimCity 3000 Unlimited** (Steam, GOG, and Retail) on **Linux (Proton + Gamescope)** and **Windows 10/11**.
 
-> **Legal / Copyright Notice:** This repository contains **zero EA/Maxis game files or copyrighted assets** and **zero compiled third-party binaries**. You must own a legitimate copy of SimCity 3000 Unlimited. All game patches are applied locally to your own installation (preserving `.bak` backups), and open-source third-party DLLs (`cnc-ddraw` and `SC3K-ModernCamera`) are downloaded directly from their official GitHub Releases with strict SHA-256 verification.
+> **Legal / Copyright Notice:** This repository contains **zero EA/Maxis game files or copyrighted assets** and **zero compiled third-party binaries**. You must own a legitimate copy of SimCity 3000 Unlimited. All game patches are applied locally to your own installation (preserving `.bak` backups), and open-source third-party DLLs (`cnc-ddraw`, `SC3K-ModernCamera`, and `SC3K-ModernHotkeys`) are downloaded directly from their official GitHub Releases with strict SHA-256 verification.
 
 ---
 
@@ -15,7 +15,10 @@ A clean, open-source patcher and setup suite for **SimCity 3000 Unlimited** (Ste
 | **Soundtrack & Broken SFX Fixes** | `patchers/patch_configs.py` | Restores *Concrete Jungle* (`0x13`), shows *SimCity 2000 Theme* (`0x0f`) in the checklist, fixes **10 broken SFX links** across `AUDIO.INI` and `SEAPORT.FSC`, and automatically enables *SIM Broadway* (`0x14`) if you supply `3KG2.XA`. |
 | **DirectDraw → Direct3D 9 / DXVK** | `cnc-ddraw` v7.1.0.0 + `patchers/configure_ddraw.py` | Routes DirectDraw through D3D9 (DXVK/Vulkan under Proton, native D3D9 on Windows) with a tailored `[SC3U]` preset. Fixes Steam `F12` screenshot corruption, Alt+Tab, smooth map scrolling (`maxgameticks=60`), and high-refresh VRR/G-Sync flicker. |
 | **Modern Camera Controls** | `SC3K-ModernCamera` v1.2.0 | Adds Mouse Wheel zoom, Middle-Mouse drag panning, WASD (+ Shift turbo) camera movement, and Q/E rotation. |
+| **Modern Hotkeys & Ergonomics** | `SC3K-ModernHotkeys` v1.0.0 | Adds `Space` Pause, `1`–`4` Direct Speeds, `Z`/`X`/`C` smart R/C/I zoning cycling (restores zoning keys displaced by WASD!), `Tab`/`` ` `` Underground views, `F5` Quick-Save, `F11` UI toggle, `F12` Steam screenshot guard, and `Mouse4`/`Mouse5` zoom/rotate. *(Pass `--skip-hotkeys` / `-SkipHotkeys` to opt out.)* |
 | **Visual Enhancement Shader** | `shaders/SC3000_HD.fx` | Self-contained Gamescope / ReShade shader with 3 presets: `SC3K_CrispHD`, `SC3K_Smooth2D`, and `SC3K_RetroCRT` (contrast-adaptive sharpening, 16-bit RGB565 debanding, gentle vibrance). |
+
+> **Want even more optional plugins?** See [`simcity-3000-modern-suite`](https://github.com/sassanix/simcity-3000-modern-suite) for an interactive component-picker installer that also includes `SC3K-LiveHUD`, `SC3K-SmartMayor`, and `SC3K-CustomMusic`.
 
 ---
 
@@ -136,6 +139,22 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -GameDir "C:\GOG Games\Si
 
 ---
 
+## Modern Hotkeys (`SC3K-ModernHotkeys`)
+
+Designed to pair cleanly with `SC3K-ModernCamera` (restoring the R/C/I zoning shortcuts displaced by WASD camera movement):
+
+- **`Space`** — Pause / Resume simulation
+- **`1` / `2` / `3` / `4`** — Direct simulation speeds (Turtle / Llama / Cheetah / African Swallow); **`5`** Pause
+- **`Z` / `X` / `C`** — Smart Residential / Commercial / Industrial density cycling (tap repeatedly to cycle Light → Medium → Dense; **`Shift+Z/X/C`** for Dense directly)
+- **`Tab` / `` ` ``** — Cycle Underground views (Surface ↔ Pipes ↔ Subway)
+- **`F5`** — Quick-Save city
+- **`F11`** — Toggle UI visibility
+- **`F12`** — Steam screenshot guard (blocks vanilla SC3K's Quit dialog on `F12`)
+- **`Mouse4` / `Mouse5`** — Side mouse buttons for zoom / rotation (configurable in `Apps/SC3K-ModernHotkeys.ini`)
+- **Live configuration (`Ctrl+Alt+Shift+C` cheat prompt):** `ModernHotkeys`, `HotkeysPreset`, `HotkeysList`, `HotkeysReload`, `HotkeysHelp`
+
+---
+
 ## Shader Presets (`SC3000_HD.fx`)
 
 Select via `--reshade-technique-idx N` in Gamescope (or in the ReShade overlay on Windows):
@@ -208,6 +227,7 @@ To revert all patches and remove installed DLLs/configs:
 | Patched `SEAPORT.FSC` | `fd9acc7ed8c7113f324a705d77f20dc21ce9fa8762269ec545297085a8437b95` |
 | `cnc-ddraw` v7.1.0.0 `ddraw.dll` | `85e0f7d530dfda134793a57cb3e76b0287dcc96892ee57162dd68f47283b03a9` |
 | `SC3K-ModernCamera` v1.2.0 `SC3K-ModernCamera.dll` | `5d67e14d575192b3f13fdd286cf44fbd8fc9a2575ebc18c495e21da63000e0a8` |
+| `SC3K-ModernHotkeys` v1.0.0 `SC3K-ModernHotkeys.dll` | `c44684df353a76f302fffde61f178649731da0a0231bc6c546e8db44e592f73f` |
 
 ---
 
@@ -216,4 +236,5 @@ To revert all patches and remove installed DLLs/configs:
 - Original scripts, patchers, and `SC3000_HD.fx` shader in this repository are licensed under the [MIT License](LICENSE).
 - **[cnc-ddraw](https://github.com/FunkyFr3sh/cnc-ddraw)** (v7.1.0.0) by FunkyFr3sh — downloaded directly from upstream GitHub Releases during installation (see upstream repository for license).
 - **[SC3K-ModernCamera](https://github.com/UncleUncleRj/SC3K-ModernCamera)** (v1.2.0) by UncleUncleRj (built on [sc3k-gzcom-dll](https://github.com/0xC0000054/sc3k-gzcom-dll) by 0xC0000054, LGPL-2.1+) — downloaded directly from upstream GitHub Releases during installation.
+- **[SC3K-ModernHotkeys](https://github.com/sassanix/SC3K-ModernHotkeys)** (v1.0.0) (built on [sc3k-gzcom-dll](https://github.com/0xC0000054/sc3k-gzcom-dll) by 0xC0000054, LGPL-2.1+) — downloaded directly from GitHub Releases during installation.
 - *SimCity 3000 Unlimited* is a trademark of Electronic Arts / Maxis. This project is an unofficial community patcher and is not affiliated with or endorsed by EA or Maxis.

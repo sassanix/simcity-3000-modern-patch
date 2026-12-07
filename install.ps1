@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     SimCity 3000 Unlimited — Modern Patch & Setup Installer for Windows 10/11 (Steam & GOG).
 
@@ -9,6 +9,7 @@
       - AUDIO.INI & SEAPORT.FSC: Restored music tracks & 10 broken SFX links fixed
       - cnc-ddraw v7.1.0.0 (downloaded & SHA-256 verified) + [SC3U] Direct3D 9 preset
       - SC3K-ModernCamera v1.2.0 (downloaded & SHA-256 verified)
+      - SC3K-ModernHotkeys v1.0.0 (downloaded & SHA-256 verified)
 
 .PARAMETER GameDir
     Path to your 'SimCity 3000 Unlimited' installation folder (auto-detected if omitted).
@@ -17,10 +18,13 @@
     Render FPS cap written to ddraw.ini (-1 = auto screen refresh rate, or e.g. 144). Default: -1.
 
 .PARAMETER NoDownloads
-    Skip downloading cnc-ddraw and SC3K-ModernCamera (run local binary/config patchers only).
+    Skip downloading cnc-ddraw, SC3K-ModernCamera, and SC3K-ModernHotkeys (run local binary/config patchers only).
+
+.PARAMETER SkipHotkeys
+    Skip installing SC3K-ModernHotkeys.
 
 .PARAMETER CacheDir
-    Optional directory containing pre-downloaded cnc-ddraw.zip and SC3K-ModernCamera_1_2_0.zip.
+    Optional directory containing pre-downloaded cnc-ddraw.zip, SC3K-ModernCamera_1_2_0.zip, and SC3K-ModernHotkeys-win32.zip.
 
 .PARAMETER Revert
     Restore original files from .bak backups and remove installed DLLs/ddraw.ini.
@@ -40,6 +44,7 @@ param(
     [string]$GameDir = "",
     [int]$Fps = -1,
     [switch]$NoDownloads,
+    [switch]$SkipHotkeys,
     [string]$CacheDir = "",
     [switch]$Revert
 )
@@ -56,6 +61,10 @@ $CncDdrawDllSha256 = "85e0f7d530dfda134793a57cb3e76b0287dcc96892ee57162dd68f4728
 $ModernCamUrl       = "https://github.com/UncleUncleRj/SC3K-ModernCamera/releases/download/v1.2.0/SC3K-ModernCamera_1_2_0.zip"
 $ModernCamZipSha256 = "41bb2ee7e71d0ba2e1a9d852a2bb24dd410114baa858d7037e2f286a15e6c4ee"
 $ModernCamDllSha256 = "5d67e14d575192b3f13fdd286cf44fbd8fc9a2575ebc18c495e21da63000e0a8"
+
+$ModernHotkeysUrl       = "https://github.com/sassanix/SC3K-ModernHotkeys/releases/download/v1.0.0/SC3K-ModernHotkeys-win32.zip"
+$ModernHotkeysZipSha256 = "aba3648075bfc016b24e87169509549f0304456991721c8bf9c6ee666781e000"
+$ModernHotkeysDllSha256 = "c44684df353a76f302fffde61f178649731da0a0231bc6c546e8db44e592f73f"
 
 function Find-Python3 {
     $candidates = @(
@@ -226,7 +235,7 @@ if ($Revert) {
     Invoke-Python -Py $Py -PyArgs @((Join-Path $ScriptDir "patchers\patch_sc3u.py"), "--revert", $ResolvedGameDir)
     Invoke-Python -Py $Py -PyArgs @((Join-Path $ScriptDir "patchers\patch_audio.py"), "--revert", $ResolvedGameDir)
     Invoke-Python -Py $Py -PyArgs @((Join-Path $ScriptDir "patchers\patch_configs.py"), "--revert", $ResolvedGameDir)
-    foreach ($rel in @("Apps\SC3K-ModernCamera.dll", "Apps\ddraw.dll", "Apps\ddraw.ini")) {
+    foreach ($rel in @("Apps\SC3K-ModernCamera.dll", "Apps\SC3K-ModernHotkeys.dll", "Apps\ddraw.dll", "Apps\ddraw.ini")) {
         $p = Join-Path $ResolvedGameDir $rel
         if (Test-Path $p) {
             Remove-Item -Path $p -Force
@@ -253,7 +262,7 @@ if (Test-Path (Join-Path $ResolvedGameDir "Apps\AUDIO.DLL")) {
 Write-Host "==> Patching AUDIO.INI & SEAPORT.FSC..."
 Invoke-Python -Py $Py -PyArgs @((Join-Path $ScriptDir "patchers\patch_configs.py"), $ResolvedGameDir)
 
-# 4. Download & install cnc-ddraw v7.1.0.0 and SC3K-ModernCamera v1.2.0
+# 4. Download & install cnc-ddraw v7.1.0.0, SC3K-ModernCamera v1.2.0, and SC3K-ModernHotkeys v1.0.0
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("sc3u-modern-patch-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $TempDir -Force | Out-Null
 
@@ -282,7 +291,24 @@ try {
         Copy-Item -Path (Join-Path $camOut "SC3K-ModernCamera.dll") -Destination $camDllDst -Force
         Assert-Sha256 -Path $camDllDst -Expected $ModernCamDllSha256
 
-        Write-Host "==> Installed cnc-ddraw v7.1.0.0 & SC3K-ModernCamera v1.2.0"
+        if (-not $SkipHotkeys) {
+            $hkZip = Get-ReleaseZip -Name "SC3K-ModernHotkeys-win32.zip" -Url $ModernHotkeysUrl -ExpectedSha $ModernHotkeysZipSha256 -TempDir $TempDir
+            $hkOut = Join-Path $TempDir "modernhotkeys"
+            Expand-Archive -Path $hkZip -DestinationPath $hkOut -Force
+
+            $hkDllDst = Join-Path $AppsDir "SC3K-ModernHotkeys.dll"
+            Copy-Item -Path (Join-Path $hkOut "SC3K-ModernHotkeys.dll") -Destination $hkDllDst -Force
+            Assert-Sha256 -Path $hkDllDst -Expected $ModernHotkeysDllSha256
+
+            $hkIniDst = Join-Path $AppsDir "SC3K-ModernHotkeys.ini"
+            $hkIniSrc = Join-Path $hkOut "config\SC3K-ModernHotkeys.ini.example"
+            if ((-not (Test-Path $hkIniDst)) -and (Test-Path $hkIniSrc)) {
+                Copy-Item -Path $hkIniSrc -Destination $hkIniDst -Force
+            }
+            Write-Host "==> Installed cnc-ddraw v7.1.0.0, SC3K-ModernCamera v1.2.0 & SC3K-ModernHotkeys v1.0.0"
+        } else {
+            Write-Host "==> Installed cnc-ddraw v7.1.0.0 & SC3K-ModernCamera v1.2.0 (skipped SC3K-ModernHotkeys)"
+        }
     } else {
         Write-Host "==> Skipping downloads (-NoDownloads)."
         if (Test-Path (Join-Path $AppsDir "ddraw.ini")) {
