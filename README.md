@@ -15,7 +15,7 @@ A clean, open-source patcher and setup suite for **SimCity 3000 Unlimited** (Ste
 | **Soundtrack & Broken SFX Fixes** | `patchers/patch_configs.py` | Restores *Concrete Jungle* (`0x13`), shows *SimCity 2000 Theme* (`0x0f`) in the checklist, fixes **10 broken SFX links** across `AUDIO.INI` and `SEAPORT.FSC`, and automatically enables *SIM Broadway* (`0x14`) if you supply `3KG2.XA`. |
 | **DirectDraw → Direct3D 9 / DXVK** | `cnc-ddraw` v7.1.0.0 + `patchers/configure_ddraw.py` | Routes DirectDraw through D3D9 (DXVK/Vulkan under Proton, native D3D9 on Windows) with a tailored `[SC3U]` preset. Fixes Steam `F12` screenshot corruption, Alt+Tab, smooth map scrolling (`maxgameticks=60`), and high-refresh VRR/G-Sync flicker. |
 | **Modern Camera Controls** | `SC3K-ModernCamera` v1.2.0 | Adds Mouse Wheel zoom, Middle-Mouse drag panning, WASD (+ Shift turbo) camera movement, and Q/E rotation. |
-| **Modern Hotkeys & Ergonomics** | `SC3K-ModernHotkeys` v1.0.0 | Adds `Space` Pause, `1`–`4` Direct Speeds, `Z`/`X`/`C` smart R/C/I zoning cycling (restores zoning keys displaced by WASD!), `Tab`/`` ` `` Underground views, `F5` Quick-Save, `F11` UI toggle, `F12` Steam screenshot guard, and `Mouse4`/`Mouse5` zoom/rotate. *(Pass `--skip-hotkeys` / `-SkipHotkeys` to opt out.)* |
+| **Modern Hotkeys & Ergonomics** | `SC3K-ModernHotkeys` v1.0.0 | Adds `Space` Pause, `1`–`4` Direct Speeds, `Z`/`X`/`C` smart R/C/I zoning cycling (restores zoning keys displaced by WASD!), `Tab`/`` ` `` Underground views, `F5` Quick-Save, `F11` UI toggle, `F12` Steam screenshot guard, and `Mouse4`/`Mouse5` Cancel/Bulldoze. *(Pass `--skip-hotkeys` / `-SkipHotkeys` to opt out.)* |
 | **Visual Enhancement Shader** | `shaders/SC3000_HD.fx` | Self-contained Gamescope / ReShade shader with 3 presets: `SC3K_CrispHD`, `SC3K_Smooth2D`, and `SC3K_RetroCRT` (contrast-adaptive sharpening, 16-bit RGB565 debanding, gentle vibrance). |
 
 > **Want even more optional plugins?** See [`simcity-3000-modern-suite`](https://github.com/sassanix/simcity-3000-modern-suite) for an interactive component-picker installer that also includes `SC3K-LiveHUD`, `SC3K-SmartMayor`, and `SC3K-CustomMusic`.
@@ -147,11 +147,12 @@ Designed to pair cleanly with `SC3K-ModernCamera` (restoring the R/C/I zoning sh
 - **`1` / `2` / `3` / `4`** — Direct simulation speeds (Turtle / Llama / Cheetah / African Swallow); **`5`** Pause
 - **`Z` / `X` / `C`** — Smart Residential / Commercial / Industrial density cycling (tap repeatedly to cycle Light → Medium → Dense; **`Shift+Z/X/C`** for Dense directly)
 - **`Tab` / `` ` ``** — Cycle Underground views (Surface ↔ Pipes ↔ Subway)
-- **`F5`** — Quick-Save city
-- **`F11`** — Toggle UI visibility
-- **`F12`** — Steam screenshot guard (blocks vanilla SC3K's Quit dialog on `F12`)
-- **`Mouse4` / `Mouse5`** — Side mouse buttons for zoom / rotation (configurable in `Apps/SC3K-ModernHotkeys.ini`)
-- **Live configuration (`Ctrl+Alt+Shift+C` cheat prompt):** `ModernHotkeys`, `HotkeysPreset`, `HotkeysList`, `HotkeysReload`, `HotkeysHelp`
+- **`Home`** — Center camera on City Home
+- **`F5`** — Quick-Save city (replaces stock *"Start New City"*)
+- **`F11`** — Toggle UI panels
+- **`F12`** — Blocked (stops stock SC3K from hiding the toolbar every time you take a Steam screenshot)
+- **`Mouse4` / `Mouse5`** — Cancel active tool / Bulldoze (configurable in `Apps/SC3K-ModernHotkeys.ini`)
+- **Live configuration (`Ctrl+Alt+Shift+C` cheat prompt):** `ModernHotkeys`, `HotkeysPreset <modern|wasd_minimal|classic>`, `HotkeysBlockF12`, `HotkeysRightClick`, `HotkeysList`, `HotkeysReload`, `HotkeysHelp`
 
 ---
 
